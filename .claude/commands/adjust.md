@@ -1,22 +1,7 @@
 ---
-description: "Modify the active report based on feedback"
-argument-hint: "<what to change>"
+description: "Revise a selected private review"
 ---
 
-Find the most recently modified `.md` file in `reports/`. That's the active report.
+Use the specific private report identified in the request. If ambiguous, ask which one. Verify the affected evidence using the review skill and write a dated revision outside the repository. Preserve the prior version.
 
-Read the active report file and `genomics-knowledge.md`.
-
-Apply the user's requested changes directly to the file:
-- Add/remove variants → update variant table and affected analysis sections
-- Change focus area → expand or narrow the analysis scope
-- Add new pathway analysis → write new section with proper variant citations
-- Update recommendations → recalculate based on new variants or research
-- Add pharmacogenomic data → update the pharma table and narrative
-- Adjust evidence levels → re-evaluate claims with updated citations
-
-Update the file in place using the Edit tool. Do NOT rewrite the entire file — make targeted edits.
-
-After editing, show the user a brief summary of what changed (not the full report unless they ask).
-
-User wants to change: $ARGUMENTS
+Request: $ARGUMENTS

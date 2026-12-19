@@ -1,72 +1,60 @@
-# Genomics & Longevity Analyst
+# Genomics & Longevity
 
-A personal genomics analysis tool — knowledge base + Claude Code slash commands that read your raw DNA data, identify key variants, and generate actionable longevity reports backed by research.
+A local review workflow for human genetics. Audit selected MyHeritage calls against a curated list, organize private profiles and lab trends, or prepare questions from **clinical** carrier reports. No network access, external packages or automated publication in the CLI.
 
-No code, no dependencies. Just markdown files + Claude Code slash commands + git.
+## Start here
 
-## How It Works
+Run from the repository root with Python 3.9 or later. Use a supported Python release for real records. Store all health files in a private directory **outside this checkout**, with restricted permissions. The tools refuse to overwrite a result. Outputs contain sensitive information. File permissions on Windows depend on the parent directory.
 
-One file (`genomics-knowledge.md`) contains distilled genomics & longevity knowledge from sources like *Human Molecular Genetics* by Strachan & Read, *Outlive* by Peter Attia, and *Dirty Genes* by Ben Lynch, plus references to ClinVar, SNPedia, GWAS Catalog, and PharmGKB. When you run a command, Claude reads this file into context — it activates deep knowledge that produces research-grade output instead of generic health advice.
-
-Reports are saved as `.md` files. You iterate on them in conversation. Git tracks everything.
-
-## Commands
-
-| Command | Example | What it does |
-|---|---|---|
-| `/analyze` | `/analyze my 23andMe raw data focusing on cardiovascular risk` | Full genomic report with variant tables, analysis, and recommendations. Saves to `reports/` |
-| `/quick` | `/quick MTHFR and methylation status` | Terse report — variant table and actions, nothing else |
-| `/adjust` | `/adjust add pharmacogenomics section for statins` | Edit the active report file in place |
-| `/save-report` | `/save-report` | Mark report as final, git commit |
-| `/find-report` | `/find-report APOE` | Search saved reports by gene, rsID, pathway, or keyword |
-| `/save` | `/save` | Git add + commit + push everything |
-
-## Typical Workflow
-
-1. `/analyze raw-dna.txt focusing on longevity-associated variants and methylation pathway`
-2. `/adjust also check APOE status and Alzheimer's risk`
-3. `/adjust add pharmacogenomics for my current medications: metformin, atorvastatin`
-4. `/save-report`
-
-## Project Structure
-
-```
-genomics-longevity/
-├── CLAUDE.md                        # Agent identity, rules, output format
-├── genomics-knowledge.md            # The brain — 10 categories, 7+ books, 5 databases
-├── README.md
-├── .claude/
-│   ├── settings.local.json          # Git command permissions
-│   └── commands/
-│       ├── analyze.md               # Full genomic report
-│       ├── quick.md                 # Terse report
-│       ├── adjust.md                # Modify active report
-│       ├── find-report.md           # Search saved reports
-│       ├── save-report.md           # Finalize + commit report
-│       └── save.md                  # Quick git save
-└── reports/                         # All generated reports (YYYY-MM-DD-slug.md)
+```sh
+python -m unittest discover -s tests -v
+python -m genomics --help
 ```
 
-## Knowledge Categories
+Codex can discover [genomics-review](.agents/skills/genomics-review/SKILL.md). Claude commands use the same instructions. The [profile outline](.agents/skills/genomics-review/references/profile-template.md) separates measurement history, research associations, clinical findings and corrections. The original [knowledge outline](genomics-knowledge.md) is a historical topic list, not a curated allele database.
 
-The knowledge file covers:
+## Research audit
 
-1. Molecular Genetics Fundamentals
-2. Epigenetics & Chromatin Biology
-3. Telomere Biology & Cellular Aging
-4. Nutrigenomics & Methylation
-5. Longevity Medicine & Disease Prevention
-6. Pharmacogenomics
-7. Cardiovascular Genomics
-8. Neurogenomics & Cognitive Longevity
-9. Cancer Genomics & Risk Stratification
-10. Immune System & Inflammation Genomics
+Use an unmodified, forward-strand MyHeritage MHv1.0 CSV with build 37 and the standard English strand comment. Check the owner in the source account and compare the UTC timestamp with an independent record. The confirmation flag records your assertion. Software cannot identify the person from these headers.
 
-Plus live research database references: SNPedia, ClinVar, dbSNP, GWAS Catalog, PubMed, PharmGKB.
+Prepare a private UTF-8 CSV with unique rsIDs and reviewed, biallelic autosomal SNVs on the same build and strand. The following example is fabricated to show the schema. Never use its coordinates or effect allele for research.
 
-## Setup
+```csv
+rsid,chromosome,position,alleles,effect,source,reviewed
+rs1,1,100,CG,C,https://example.org/study,2001-01-01
+```
 
-1. Clone this repo
-2. Open the folder in Claude Code
-3. Drop your raw DNA file in the project root
-4. Run `/analyze my-raw-dna.txt focusing on longevity and methylation`
+```sh
+python -m genomics audit --export ../private/export.csv --manifest ../private/panel.csv --expected-time "2001-01-01 00:00:00 UTC" --confirmed-identity --out ../private/audit.json
+```
+
+Replace the example timestamp and paths. The command streams the export and returns counts and evidence metadata for requested markers. Only exact locus and valid allele matches receive a copy count. Duplicate, no-call, locus mismatch, unexpected allele and absent states remain distinct. A count describes the supplied allele, not a diagnosis or a risk estimate. The software does not fetch or validate the study, harmonize orientations, infer missing calls, perform liftover or estimate polygenic risk. Follow the [evidence guide](.agents/skills/genomics-review/references/profile.md).
+
+## Clinical carrier review
+
+Use two independently identified clinical carrier reports. Transcribe the relevant findings into separate private JSON files and verify them. Keep the original reports for panel coverage, limitations and follow-up. This example uses invented data.
+
+```json
+{
+  "alias": "partner-a",
+  "date": "2001-01-01",
+  "source": "clinical_carrier_report",
+  "reviewed": true,
+  "findings": [
+    {"gene": "DEMO", "condition": "Example", "inheritance": "AR",
+     "variant": "v1", "classification": "LP"}
+  ]
+}
+```
+
+Use distinct aliases. Inheritance accepts `AR`, `X-linked` or `other`. Classification accepts `P` (pathogenic), `LP` (likely pathogenic), `VUS` (uncertain significance) or `other`. Copy the lab classification. An empty array means no entries were transcribed. It does not encode a negative screen.
+
+```sh
+python -m genomics compare --first ../private/a.json --second ../private/b.json --confirmed-identity --out ../private/questions.json
+```
+
+The command groups AR P/LP findings by gene, flags condition differences and prompts a coverage check for one-sided entries. It keeps other inheritance modes and uncertain findings separate. It relies on your transcription and cannot authenticate a report, infer missing coverage, determine fertility or clear a couple. Review the [clinical guide](.agents/skills/genomics-review/references/carriers.md) with the source reports and a genetics professional.
+
+## Privacy
+
+Use synthetic examples for tests. Git ignore rules are only a backup. Review the exact diff before publication. Keep clinical information, raw exports, private reports and personal file paths out of commits, issue comments and CI logs. Private review commands do not select reports by recency or push them to Git.

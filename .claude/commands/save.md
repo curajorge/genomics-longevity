@@ -1,13 +1,7 @@
 ---
-description: "Quick git save — add, commit, push"
+description: "Review and save explicitly selected software changes"
 ---
 
-Run in sequence:
-1. `git add -A`
-2. `git diff --cached --stat` — show what's being committed
-3. `git commit` with message: `"genomics-longevity: brief summary of changes"`
-4. `git push`
+Follow AGENTS.md. Review the explicit source and synthetic test changes, run tests and inspect the diff for private data. Stage only approved code paths. Commit or push only when requested. Keep all personal data out of Git.
 
-If nothing to save, say "Nothing to save."
-
-Do not ask for confirmation — just do it.
+Request: $ARGUMENTS
